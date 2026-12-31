@@ -1,0 +1,4 @@
+# Optional dependencies for local authorized MTProto bridge ONLY.
+# Intentionally NOT included in backend/requirements.txt to keep Render free image lean.
+telethon>=1.36.0,<2.0.0
+httpx>=0.27.2,<1.0.0

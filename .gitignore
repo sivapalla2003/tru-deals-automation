@@ -32,6 +32,7 @@ yarn-error.log*
 *.key
 *.session
 *.session-journal
+.mtproto_state.json
 secrets/
 
 # Databases & Uploads
