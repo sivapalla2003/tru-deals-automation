@@ -22,6 +22,7 @@ from app.models.entities import (
     AuditLog,
     Deal,
     DestinationChannel,
+    IntegrationStatus,
     PublishingJob,
     SourceChannel,
     SourcePermission,
@@ -183,6 +184,21 @@ def update_automation_config(
     for k, v in data.items():
         set_setting(db, k, v, actor=user.email)
 
+    # Sync Step 12 Integration Setup Wizard status with live automation flag
+    if "automation_enabled" in data:
+        live_step = db.execute(
+            select(IntegrationStatus).where(IntegrationStatus.key == "live_automation")
+        ).scalar_one_or_none()
+        if live_step:
+            enabled_now = bool(data["automation_enabled"])
+            live_step.status = "verified" if enabled_now else "disabled"
+            live_step.last_checked_at = datetime.now(timezone.utc)
+            live_step.summary = (
+                f"Live automation ACTIVE ({get_setting(db, 'posting_mode', 'manual_approval')})."
+                if enabled_now
+                else "Paused by administrator."
+            )
+
     log_audit(
         db,
         category="admin",
@@ -208,6 +224,13 @@ def toggle_emergency_stop(
     set_setting(db, "emergency_stop", body.active, actor=user.email)
     if body.active:
         set_setting(db, "automation_enabled", False, actor=user.email)
+        live_step = db.execute(
+            select(IntegrationStatus).where(IntegrationStatus.key == "live_automation")
+        ).scalar_one_or_none()
+        if live_step:
+            live_step.status = "disabled"
+            live_step.last_checked_at = datetime.now(timezone.utc)
+            live_step.summary = "Halted by Emergency Stop."
         queued = db.execute(
             select(PublishingJob).where(PublishingJob.status.in_(["queued", "scheduled"]))
         ).scalars().all()
@@ -308,6 +331,16 @@ def poll_authorized_feeds(
                 actor="feed_poller",
             )
             total_created += len(outcome.deals_created)
+            for deal in outcome.deals_created:
+                if deal.status == "approved":
+                    job = db.execute(
+                        select(PublishingJob).where(
+                            PublishingJob.deal_id == deal.id,
+                            PublishingJob.status == "queued",
+                        )
+                    ).scalar_one_or_none()
+                    if job:
+                        execute_publish_job(db, job, is_manual_publish=False, actor="feed_poller")
         src.last_successful_event_at = datetime.now(timezone.utc)
 
     db.commit()

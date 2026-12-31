@@ -1,26 +1,25 @@
 # Tru_deals Project Status
 
-> Last updated: December 31, 2026
+> Last updated: December 31, 2026 — **LIVE IN PRODUCTION**
 
-| Feature / Component | Classification | Notes |
+| Feature / Component | Classification | Verified Evidence |
 | :--- | :--- | :--- |
-| Pytest Recovery & Ruff CI Hygiene | Implemented and verified | 35/35 Pytest passed (2.18s), Ruff 0 errors, `pytest-timeout=60s` |
-| Secure First-Run Setup, Login, Argon2id, HTTP-only Cookie, CSRF | Implemented and verified | Admin email configured in local `.env` (`pallasiva85636@gmail.com`) |
-| 25-table Normalized SQLAlchemy Schema & Alembic Config | Implemented and verified | SQLite dev verified; Neon PostgreSQL URL needed for prod |
-| 11-page React SaaS Dashboard (Navy + Emerald, Dark/Light) | Implemented and verified | `tsc`, Vitest (3/3), `vite build` & SPA serving verified |
-| Affiliate Link Generator (Single, Bulk, SSRF Guard, Tag Once) | Implemented and verified | `genztrudeals-21` enforced |
-| Deals Management (Manual CRUD, Approvals, Scheduling, Bulk) | Implemented and verified | Full lifecycle |
-| Automation Control Center & Emergency Stop | Implemented and verified | OFF by default, fail-closed gates |
-| Deterministic Bilingual Captions (English + Telugu) | Implemented and verified | Omits unverified prices |
-| Gemini API Bilingual AI Captioning (`gemini-flash-lite-latest`) | Implemented and verified | Real API returned HTTP 200 & compliant EN+TE caption |
-| Telegram Bot Connection (`@TruDealsAutomationBot` on `@tru_deals`) | Implemented and verified | Admin verified (`can_post_messages=true`); live posts safely locked |
-| Amazon Report Import Center (CSV/TSV/XLSX + Deduplication) | Implemented and verified | Decimal arithmetic, provenance, no double subtraction |
-| Earnings Analytics & Payment Tracker (₹1,000 / 60-day rules) | Implemented and verified | Zero fabricated data |
-| Integration Setup Wizard (12 Steps) | Implemented and verified | Safe checklists + live test hooks |
-| Live Publishing to `@tru_deals` | Blocked by external permission | Awaits owner confirmation of Amazon destination approval |
-| Source Channel Monitoring (`@iamprasadtech`) | Blocked by external permission | Pre-seeded `permission_pending` (DISABLED) |
-| Amazon Creators API Client (OAuth 2.0 v3.2 / v2.2) | Implemented but awaiting credentials | Needs Associates Central eligibility & keys |
-| Automatic Amazon Reporting Sync API | Unsupported by provider | No self-serve public Associates reporting API; manual import implemented |
-| Flipkart Affiliate Marketplace | Not implemented (Placeholder) | Clean `MarketplaceProvider` stub only (disabled) |
-| GitHub Private Repo (`sivapalla2003/tru-deals-automation`) | Awaiting owner auth / repo creation | Local Git repo committed cleanly on `main`; `gh` CLI absent |
-| Render Production Deployment (₹0/mo) | Awaiting GitHub push & Neon URL | `Dockerfile` & `render.yaml` ready |
+| Production Render Web Service | **Active and verified** | `https://tru-deals-automation.onrender.com` (`/health` HTTP `200`, `env: production`) |
+| Neon Free PostgreSQL 18.7 (Singapore) | **Active and verified** | Project `broad-sun-68173673`, **25/25 tables**, `dialect: postgresql`, Expires: Never |
+| Private GitHub Repository & CI | **Active and verified** | `https://github.com/sivapalla2003/tru-deals-automation` (`main` at `9a08dda`) |
+| HTTPS & Security Headers | **Active and verified** | `HSTS`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `/api/docs` disabled (`404`) |
+| Auth & Protected Endpoints | **Active and verified** | `/api/auth/status` (`setup_required: true`), unauth routes return `401`, webhook bad secret returns `403` |
+| Backend Lint & Unit Tests | **Active and verified** | Ruff `0 errors`, Pytest **`38 passed, 0 failed`** (`--timeout=60`, `2.28s`) |
+| Frontend Build & Unit Tests | **Active and verified** | `tsc --noEmit` `0 errors`, Vitest **`3/3`**, Vite build succeeded (`7.92s`) |
+| Telegram Bot (`@TruDealsAutomationBot`) | **Active and verified** | Admin verified on `@tru_deals` (`can_post_messages: true`) — verify rotated token in Wizard Step 5 |
+| Gemini AI (`gemini-flash-lite-latest`) | **Active and verified** | Verified HTTP `200` EN+TE caption — verify rotated key in Wizard Step 8 |
+| Affiliate Link Generator (`genztrudeals-21`) | **Active and verified** | Single/bulk, SSRF protection, tag stripping, exact single tag |
+| Report Import Center & Earnings Analytics | **Active and verified** | CSV/TSV/XLSX, SHA-256 deduplication, `Decimal` arithmetic |
+| RSS/Atom Authorized Deal Feed Adapter | **Active and verified** | `POST /api/automation/poll-feeds` (XXE & SSRF protected) |
+| First-Run Admin Password Setup | **Ready for owner** | Open `https://tru-deals-automation.onrender.com` and create owner login |
+| Amazon Destination Approval (`@tru_deals`) | **Implemented but awaiting authorization** | Confirm Step 2 in Integration Setup Wizard after listing channel in Associates Central |
+| Source Channel (`@iamprasadtech`) | **Implemented but awaiting authorization** | Kept disabled (`permission_pending`) until explicit permission confirmed |
+| Live Automatic Telegram Publishing | **Implemented but awaiting authorization** | One-click `START AUTOMATIC DEAL PUBLISHING` ready once approval confirmed |
+| Amazon Creators API | **Awaiting credentials** | OAuth 2.0 client ready (v3.2 LwA / v2.2 Cognito) |
+| Automatic Amazon Reporting Sync API | **Unsupported by provider** | Manual CSV/TSV/XLSX import implemented |
+| Monthly Infrastructure Cost | **₹0 / month** | Render Free Web Service + Neon Free PostgreSQL (note 15-min idle sleep) |
