@@ -48,7 +48,7 @@ import httpx
 REPO_ROOT = Path(__file__).resolve().parent.parent
 STATE_FILE = REPO_ROOT / "scripts" / ".mtproto_state.json"
 URL_RE = re.compile(r"https?://[^\s<>\"'\)\]]+", re.IGNORECASE)
-AMAZON_HINT_RE = re.compile(r"(amazon\.in|amzn\.to|amzn\.in|a\.co|link\.amazon\.in)", re.IGNORECASE)
+AMAZON_HINT_RE = re.compile(r"(amazon\.in|amzn\.to|amzn\.in|a\.co|link\.amazon(?:\.in)?)", re.IGNORECASE)
 
 
 def load_dotenv_file(env_path: Path) -> None:
@@ -151,6 +151,13 @@ def _extract_entity_urls(message: Any) -> list[str]:
         u = getattr(ent, "url", None)
         if isinstance(u, str) and u.startswith(("http://", "https://")):
             urls.append(u)
+    rm = getattr(message, "reply_markup", None)
+    if rm and getattr(rm, "rows", None):
+        for row in rm.rows:
+            for btn in getattr(row, "buttons", None) or []:
+                u = getattr(btn, "url", None)
+                if isinstance(u, str) and u.startswith(("http://", "https://")):
+                    urls.append(u)
     return urls
 
 

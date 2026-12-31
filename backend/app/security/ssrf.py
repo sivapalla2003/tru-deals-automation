@@ -19,7 +19,9 @@ ALLOWED_SHORT_DOMAINS = frozenset({
     "amzn.to",
     "amzn.in",
     "a.co",
+    "link.amazon",
     "link.amazon.in",
+    "amzlinks.in",
 })
 
 ALL_ALLOWED_REDIRECT_DOMAINS = ALLOWED_AMAZON_DOMAINS | ALLOWED_SHORT_DOMAINS
@@ -134,9 +136,9 @@ def safe_resolve_short_url(
             if check_dns:
                 ensure_host_resolves_public(current_host)
 
-            # Use HEAD first; fall back to GET if server returns 405
+            # Use HEAD first; fall back to GET if shortener rejects HEAD (403/404/405)
             response = http_client.head(current_url)
-            if response.status_code == 405:
+            if response.status_code in (403, 404, 405):
                 response = http_client.get(current_url)
 
             if response.status_code in (301, 302, 303, 307, 308):

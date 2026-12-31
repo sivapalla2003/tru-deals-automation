@@ -92,6 +92,19 @@ def extract_asin_from_url(url: str) -> str | None:
     return None
 
 
+def extract_title_hint_from_url(url: str) -> str | None:
+    """Extract a clean human-readable product title hint from an Amazon URL slug (no scraping)."""
+    parsed = urlparse(url or "")
+    match = re.search(r"^/([^/]+)/dp/[A-Z0-9]{10}", parsed.path or "", re.IGNORECASE)
+    if not match:
+        return None
+    slug = match.group(1).strip()
+    if slug.lower() in ("gp", "product", "exec", "dp"):
+        return None
+    title = re.sub(r"[-_]+", " ", slug).strip()
+    return title[:180] if len(title) >= 4 else None
+
+
 def extract_urls_from_text(text: str, entities: list[dict] | None = None) -> list[str]:
     """Extract unique HTTP(S) URLs from message text and optional Telegram entities."""
     urls: list[str] = []
@@ -239,7 +252,7 @@ class AmazonIndiaProvider(MarketplaceProvider):
         lower = val.lower()
         return any(
             dom in lower
-            for dom in ("amazon.in", "amzn.to", "amzn.in", "a.co", "link.amazon.in")
+            for dom in ("amazon.in", "amzn.to", "amzn.in", "a.co", "link.amazon", "link.amazon.in")
         )
 
     def generate_affiliate_link(self, raw_input: str, tracking_tag: str) -> GeneratedLinkResult:

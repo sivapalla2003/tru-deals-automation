@@ -38,6 +38,7 @@ from app.models.entities import (
 )
 from app.services.amazon_links import (
     InvalidAmazonInputError,
+    extract_title_hint_from_url,
     extract_urls_from_text,
     generate_amazon_in_link,
 )
@@ -420,7 +421,8 @@ def process_deal_event(
                 ((verified_mrp - verified_price) / verified_mrp) * Decimal("100")
             ).quantize(Decimal("0.01"))
 
-        final_title = (title or f"Amazon India Product ({asin})").strip()[:500]
+        slug_hint = extract_title_hint_from_url(link_res.resolved_url)
+        final_title = (title or slug_hint or f"Amazon India Product ({asin})").strip()[:500]
 
         # Apply category & price filters
         passes, filter_reason = _passes_filters(

@@ -68,6 +68,26 @@ def test_supported_short_link_safe_resolution_mocked():
     assert res.affiliate_url == "https://www.amazon.in/dp/B09XS7JWHH?tag=genztrudeals-21"
 
 
+def test_link_amazon_short_domain_supported():
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "link.amazon":
+            return httpx.Response(
+                302,
+                headers={"Location": "https://www.amazon.in/dp/B0863TXGM3?tag=thirdparty-21"},
+            )
+        return httpx.Response(200)
+
+    mock_client = httpx.Client(transport=httpx.MockTransport(handler))
+    res = generate_amazon_in_link(
+        "https://link.amazon/mockdeal",
+        tracking_tag="genztrudeals-21",
+        check_dns=False,
+        http_client=mock_client,
+    )
+    assert res.product_id == "B0863TXGM3"
+    assert res.affiliate_url == "https://www.amazon.in/dp/B0863TXGM3?tag=genztrudeals-21"
+
+
 def test_unsafe_short_link_redirect_blocked():
     def handler(_request: httpx.Request) -> httpx.Response:
         return httpx.Response(302, headers={"Location": "http://169.254.169.254/latest/meta-data/"})
