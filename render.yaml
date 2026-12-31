@@ -31,10 +31,14 @@ services:
         value: www.amazon.in
       - key: AMAZON_CREATORS_API_VERSION
         value: "3.2"
+      - key: TELEGRAM_BOT_USERNAME
+        value: TruDealsAutomationBot
       - key: TELEGRAM_DESTINATION_CHANNEL
         value: "@tru_deals"
       - key: TELEGRAM_SOURCE_CHANNEL
         value: "@iamprasadtech"
+      - key: ADMIN_EMAIL
+        value: pallasiva85636@gmail.com
       - key: GEMINI_MODEL
         value: gemini-flash-lite-latest
       - key: AUTO_POST_ENABLED

@@ -10,8 +10,13 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.automation.pipeline import check_live_publish_gates, execute_publish_job
+from app.automation.pipeline import (
+    check_live_publish_gates,
+    execute_publish_job,
+    process_deal_event,
+)
 from app.core.database import get_db
+from app.integrations.feed_source import fetch_authorized_rss_feed
 from app.models.entities import (
     AdminUser,
     AuditLog,
@@ -252,6 +257,61 @@ def cancel_job(
         deal.status = "pending"
     db.commit()
     return {"ok": True}
+
+
+@router.post("/automation/poll-feeds")
+def poll_authorized_feeds(
+    user: AdminUser = Depends(get_current_admin),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Poll all explicitly authorized & enabled RSS/Atom deal feeds and feed entries into the pipeline."""
+    sources = db.execute(
+        select(SourceChannel).where(
+            SourceChannel.source_type == "rss",
+            SourceChannel.authorization_status == "authorized",
+            SourceChannel.is_enabled.is_(True),
+        )
+    ).scalars().all()
+    if not sources:
+        return {"ok": True, "sources_polled": 0, "deals_created": 0, "message": "No authorized RSS sources enabled."}
+
+    total_created = 0
+    errors: list[str] = []
+    for src in sources:
+        try:
+            entries = fetch_authorized_rss_feed(src.url)
+        except Exception as exc:
+            src.last_error = str(exc)[:500]
+            errors.append(f"{src.name}: {exc}")
+            log_audit(
+                db,
+                category="deal_event",
+                level="error",
+                action="feed_poll_failed",
+                actor=user.email,
+                entity_type="source_channel",
+                entity_id=src.id,
+                message=f"Feed poll failed for {src.name}: {exc}",
+            )
+            continue
+
+        src.last_error = None
+        for entry in entries:
+            combined_text = f"{entry.title}\n{entry.link}\n{entry.summary}"
+            outcome = process_deal_event(
+                db,
+                raw_text=combined_text,
+                source=src,
+                event_type="rss",
+                external_event_id=f"rss:{src.id}:{entry.external_id}",
+                override_title=entry.title or None,
+                actor="feed_poller",
+            )
+            total_created += len(outcome.deals_created)
+        src.last_successful_event_at = datetime.now(timezone.utc)
+
+    db.commit()
+    return {"ok": True, "sources_polled": len(sources), "deals_created": total_created, "errors": errors}
 
 
 # --- Sources Management ---

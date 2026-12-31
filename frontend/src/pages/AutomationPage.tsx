@@ -102,15 +102,33 @@ export function AutomationPage() {
         title="Automation Control Center"
         subtitle="Global safety gates, posting rules, retry backoff, destination health, and persistent job queue."
         actions={
-          form.emergency_stop ? (
-            <button className="btn-primary" onClick={() => stopMut.mutate(false)}>
-              <ShieldCheck className="h-4 w-4" /> Clear Emergency Stop
-            </button>
-          ) : (
-            <button className="btn-danger" onClick={() => setConfirmStop(true)}>
-              <OctagonX className="h-4 w-4" /> Emergency Stop
-            </button>
-          )
+          <div className="flex flex-wrap gap-2">
+            {!form.automation_enabled && !form.emergency_stop && (
+              <button
+                className="btn-primary"
+                onClick={() => configMut.mutate({ automation_enabled: true, posting_mode: "automatic" })}
+              >
+                <Power className="h-4 w-4" /> START AUTOMATIC DEAL PUBLISHING
+              </button>
+            )}
+            {form.automation_enabled && !form.emergency_stop && (
+              <button
+                className="btn-secondary"
+                onClick={() => configMut.mutate({ automation_enabled: false })}
+              >
+                <Power className="h-4 w-4" /> Pause Automation
+              </button>
+            )}
+            {form.emergency_stop ? (
+              <button className="btn-primary" onClick={() => stopMut.mutate(false)}>
+                <ShieldCheck className="h-4 w-4" /> Clear Emergency Stop
+              </button>
+            ) : (
+              <button className="btn-danger" onClick={() => setConfirmStop(true)}>
+                <OctagonX className="h-4 w-4" /> Emergency Stop
+              </button>
+            )}
+          </div>
         }
       />
 
