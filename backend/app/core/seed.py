@@ -49,16 +49,12 @@ DEFAULT_SETTINGS: list[tuple[str, object, str]] = [
     (
         "caption_template",
         (
-            "🔥 Amazon Deal | అమెజాన్ డీల్\n\n"
-            "📦 Product: {title}\n"
-            "{price_line}"
-            "✨ మీకు ఉపయోగపడే ప్రోడక్ట్. కొనుగోలు చేసే ముందు ధర మరియు వివరాలను చెక్ చేయండి.\n\n"
-            "🛒 Shop on Amazon:\n{affiliate_url}\n\n"
-            "#ad | Affiliate link\n\n"
-            "{disclosure}\n\n"
-            "Price and availability may change."
+            "🔥 {title}\n"
+            "{price_line}\n"
+            "🛒 {affiliate_url}\n\n"
+            "#ad | {disclosure}"
         ),
-        "Deterministic bilingual fallback caption template",
+        "Clean minimal Amazon India deal post template",
     ),
     ("currency", "INR", "Display currency"),
     ("timezone", "Asia/Kolkata", "Display timezone"),

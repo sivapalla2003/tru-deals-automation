@@ -92,7 +92,8 @@ def test_missing_price_omitted_and_disclosure_present():
     assert "₹" not in res.caption_text
     assert "As an Amazon Associate I earn from qualifying purchases." in res.caption_text
     assert "https://www.amazon.in/dp/B0863TXGM3?tag=genztrudeals-21" in res.caption_text
-    assert "అమెజాన్" in res.caption_text
+    assert "English:" not in res.caption_text
+    assert "Telugu:" not in res.caption_text
 
 
 def test_gemini_quota_exhaustion_falls_back_to_template():
