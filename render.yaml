@@ -1,0 +1,72 @@
+# Render Blueprint for Tru_deals (Single Free Web Service — ₹0/mo)
+# IMPORTANT: Do NOT use Render's free PostgreSQL for production (expires after 30 days).
+# Use a free persistent PostgreSQL provider such as Neon (1 GB free, no expiration)
+# and set DATABASE_URL in the Render dashboard.
+
+services:
+  - type: web
+    name: tru-deals-automation
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_NAME
+        value: Tru_deals
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata
+      - key: APP_CURRENCY
+        value: INR
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: AMAZON_ASSOCIATE_TAG
+        value: genztrudeals-21
+      - key: AMAZON_MARKETPLACE
+        value: IN
+      - key: AMAZON_MARKETPLACE_DOMAIN
+        value: www.amazon.in
+      - key: AMAZON_CREATORS_API_VERSION
+        value: "3.2"
+      - key: TELEGRAM_DESTINATION_CHANNEL
+        value: "@tru_deals"
+      - key: TELEGRAM_SOURCE_CHANNEL
+        value: "@iamprasadtech"
+      - key: GEMINI_MODEL
+        value: gemini-flash-lite-latest
+      - key: AUTO_POST_ENABLED
+        value: "false"
+      - key: SOURCE_PERMISSION_CONFIRMED
+        value: "false"
+      - key: DESTINATION_APPROVAL_CONFIRMED
+        value: "false"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: TELEGRAM_WEBHOOK_SECRET
+        generateValue: true
+      # Set these manually in Render Dashboard (sync: false keeps secrets out of Git)
+      - key: DATABASE_URL
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: FIRST_RUN_SETUP_TOKEN
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_API_ID
+        sync: false
+      - key: TELEGRAM_API_HASH
+        sync: false
+      - key: TELEGRAM_SESSION
+        sync: false
+      - key: AMAZON_CREATORS_API_CREDENTIAL_ID
+        sync: false
+      - key: AMAZON_CREATORS_API_CREDENTIAL_SECRET
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
